@@ -23,6 +23,7 @@
 
 /* ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ G Include ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~ */
 #include <stdint.h>
+#include <stdbool.h>
 #include <math.h>
 
 /* ------------------------------------------------------------------ */
@@ -105,8 +106,9 @@ class Stepper
 
 	/* ~~~~~~~~~~~~~~~~~~~~~~~~~ Variable ~~~~~~~~~~~~~~~~~~~~~~~~~ */
 	/* ::::::::::::: Stepper param :::::::::::: */
-	uint16_t       _numberOfSteps;
+	uint32_t       _numberOfSteps;
 	uint32_t       _stepDelay;
+	bool		   _isStop;
 
 	/* :::::::::::::: Calculation ::::::::::::: */
 	float          _angRatio;
@@ -119,24 +121,47 @@ class Stepper
 	uint16_t       _enPIN;
 	uint16_t       _dirPIN;
 	uint16_t       _clkPIN;
+	/* :::::::::::: Stepper Accel ::::::::::::: */
+	uint32_t minDelay;     // Min delay
+	uint32_t startDelay;   // Start delay
+	uint8_t accelCoef;    // Part of the way
+
+
+	void (*CallBackFunk)();
 
 	public:
 
-	/* ~~~~~~~~~~~~~~~~~~~~~~~~ Prototupe ~~~~~~~~~~~~~~~~~~~~~~~~~ */
+	/* ~~~~~~~~~~~~~~~~~~~~~~~~ Prototype ~~~~~~~~~~~~~~~~~~~~~~~~~ */
 	/* :::::::::::::: Constructor ::::::::::::: */
 	Stepper();
-	Stepper(GPIO_TypeDef *enGPIO, uint32_t enPIN, GPIO_TypeDef *dirGPIO, uint32_t dirPIN, GPIO_TypeDef *clkGPIO, uint32_t clkPIN, uint16_t  numberOfSteps = 200, uint16_t  rpm = 50);
+	Stepper(GPIO_TypeDef *enGPIO, uint32_t enPIN, GPIO_TypeDef *dirGPIO,
+			uint32_t dirPIN, GPIO_TypeDef *clkGPIO, uint32_t clkPIN,
+			uint32_t  numberOfSteps = 200, uint16_t  rpm = 50,
+			uint32_t minDelay = 200, uint32_t startDelay = 2000, uint8_t accelCoef = 3);
 
 	/* ::::::::::::::::: Init ::::::::::::::::: */
-	void Init(GPIO_TypeDef *enGPIO, uint32_t enPIN, GPIO_TypeDef *dirGPIO, uint32_t dirPIN, GPIO_TypeDef *clkGPIO, uint32_t clkPIN, uint16_t  numberOfSteps = 200, uint16_t  rpm = 50);
+	void Init(GPIO_TypeDef *enGPIO, uint32_t enPIN, GPIO_TypeDef *dirGPIO,
+			uint32_t dirPIN, GPIO_TypeDef *clkGPIO, uint32_t clkPIN,
+			uint32_t  numberOfSteps = 200, uint16_t  rpm = 50,
+			uint32_t minDelay = 200, uint32_t startDelay = 2000, uint8_t accelCoef = 3);
 	void SetSpeed(uint16_t rpm);
 
 	/* ::::::::::::::: Position ::::::::::::::: */
-	void Step(int16_t step);
-	void Step(int16_t step, StepperRun_T func);
+	void Step(int32_t step);
+	void Step(int32_t step, StepperRun_T func);
 
 	void StepAngle(float ang);
 	void StepAngle(float ang, StepperRun_T func);
+
+	void Stop();
+	void ResetStop();
+
+	/* ::::::::::::::: Setup Accel :::::::::::: */
+	void SetStartDelay(uint32_t startDelay);
+	void SetMinDelay(uint32_t minDelay);
+	void SetAccelerationCoefficient(uint8_t accelCoef);
+
+	void SetCallBackAfterMovement(void (*CallBackFunk)());
 
 };
 
